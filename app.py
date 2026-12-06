@@ -6,20 +6,20 @@ import io
 st.set_page_config(page_title="Petty Cash - SAP Matcher", layout="wide")
 
 st.title("📊 Petty Cash - SAP Best Match Finder")
-st.write("Petty Cash ഷീറ്റിലെ ഓരോ ഐറ്റത്തിനും SAP ലിസ്റ്റിൽ നിന്നും ഏറ്റവും കൂടുതൽ യോജിക്കുന്ന (Best Match) ഐറ്റം കണ്ടെത്തി Excel ആയി ഡൗൺലോഡ് ചെയ്യാം.")
+st.write("Find the closest matching SAP item for each Petty Cash line item and export the result as an Excel file.")
 
 # File Uploaders
 col1, col2 = st.columns(2)
 with col1:
-    petty_file = st.file_uploader("1. Petty Cash Excel അപ്‌ലോഡ് ചെയ്യുക", type=["xlsx", "xls"])
+    petty_file = st.file_uploader("1. Upload Petty Cash Excel", type=["xlsx", "xls"])
 with col2:
-    sap_file = st.file_uploader("2. SAP Approved List Excel അപ്‌ലോഡ് ചെയ്യുക", type=["xlsx", "xls"])
+    sap_file = st.file_uploader("2. Upload SAP Approved List Excel", type=["xlsx", "xls"])
 
 # Weightage Settings
-st.sidebar.header("⚙️ മാച്ചിംഗ് ക്രമീകരണങ്ങൾ")
-desc_weight = st.sidebar.slider("Description (പേര്) പ്രാധാന്യം (%)", 0, 100, 70)
+st.sidebar.header("⚙️ Matching Settings")
+desc_weight = st.sidebar.slider("Description Weight (%)", 0, 100, 70)
 price_weight = 100 - desc_weight
-st.sidebar.write(f"Price (വില) പ്രാധാന്യം: **{price_weight}%**")
+st.sidebar.write(f"Price Weight: **{price_weight}%**")
 
 if petty_file and sap_file:
     df_petty = pd.read_excel(petty_file)
@@ -29,9 +29,9 @@ if petty_file and sap_file:
     df_petty.columns = df_petty.columns.str.strip().str.lower()
     df_sap.columns = df_sap.columns.str.strip().str.lower()
 
-    st.success("രണ്ട് ഫയലുകളും വിജയകരമായി ലോഡ് ചെയ്തു!")
+    st.success("Both files loaded successfully!")
 
-    if st.button("🔍 Best Match കണ്ടെത്തുക"):
+    if st.button("🔍 Find Best Match"):
         results = []
 
         # Prepare SAP list for fast searching
@@ -46,9 +46,9 @@ if petty_file and sap_file:
 
             # Get top 15 text matches from SAP first
             top_text_matches = process.extract(
-                p_desc, 
-                sap_descriptions, 
-                scorer=fuzz.token_sort_ratio, 
+                p_desc,
+                sap_descriptions,
+                scorer=fuzz.token_sort_ratio,
                 limit=15
             )
 
@@ -94,7 +94,7 @@ if petty_file and sap_file:
 
         result_df = pd.DataFrame(results)
 
-        st.subheader(f"✅ കണ്ടെത്തിയ റിസൾട്ടുകൾ ({len(result_df)} എണ്ണം)")
+        st.subheader(f"✅ Matched Results ({len(result_df)} rows)")
         st.dataframe(result_df, use_container_width=True)
 
         # Convert DataFrame to Excel for download
@@ -104,7 +104,7 @@ if petty_file and sap_file:
         excel_data = output.getvalue()
 
         st.download_button(
-            label="📥 Excel ഫയൽ ഡൗൺലോഡ് ചെയ്യുക (.xlsx)",
+            label="📥 Download Excel File (.xlsx)",
             data=excel_data,
             file_name="Petty_Cash_SAP_Matched.xlsx",
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
