@@ -46,10 +46,10 @@ if petty_file and sap_file:
 
             # Get top 15 text matches from SAP first
             top_text_matches = process.extract(
-                p_desc,
-                sap_descriptions,
-                scorer=fuzz.token_sort_ratio,
-                limit=15
+            p_desc,
+            sap_descriptions,
+            scorer=fuzz.WRatio,
+            limit=25
             )
 
             best_score = -1
